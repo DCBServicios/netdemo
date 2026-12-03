@@ -25,13 +25,14 @@ public class TokenService : ITokenService
     public async Task<string> CreateToken(AppUser user)
     {
         var policies = await _context.Database.SqlQuery<string>($@"
-                SELECT
+                SELECT DISTINCT
                     aspr.ClaimValue
                 FROM AspNetUsers a
                     LEFT JOIN AspNetUserRoles ar
                         ON a.Id=ar.UserId
                     LEFT JOIN AspNetRoleClaims aspr
                         ON ar.RoleId = aspr.RoleId
+                        AND aspr.ClaimType = {CustomClaims.POLICIES}
                     WHERE a.Id = {user.Id}
         ").ToListAsync();
 
